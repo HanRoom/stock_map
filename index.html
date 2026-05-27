@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台股產業地圖｜每日 AI 焦點</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F6F2;
+  --bg2: #EFEDE7;
+  --bg3: #E5E2D9;
+  --surface: #FFFFFF;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #1A1916;
+  --text2: #6B6860;
+  --text3: #9C9A93;
+  --accent: #C4592A;
+  --accent2: #E8845C;
+  --green: #2D6A4F;
+  --blue: #1B4F8A;
+  --purple: #4A3680;
+  --amber: #8A5A0A;
+  --teal: #1A5F5A;
+  --coral: #8A3020;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-weight: 400;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border2);
+  position: sticky; top: 0; z-index: 100;
+  padding: 0 2rem;
+}
+.header-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px; gap: 16px;
+}
+.logo {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 16px; font-weight: 600;
+  color: var(--text); white-space: nowrap;
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.header-meta { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.update-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 16px;
+  background: var(--text); color: var(--bg);
+  border: none; border-radius: var(--radius-sm);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+.update-btn:hover { opacity: 0.85; }
+.update-btn:active { transform: scale(0.97); }
+.update-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-icon { font-size: 14px; }
+
+/* HERO */
+.hero {
+  max-width: 1200px; margin: 0 auto;
+  padding: 3rem 2rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.hero-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.12em;
+  color: var(--accent); text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+.hero h1 {
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 600; line-height: 1.3;
+  color: var(--text);
+}
+.hero p {
+  font-size: 14px; color: var(--text2);
+  margin-top: 0.75rem; max-width: 560px;
+}
+.stat-row {
+  display: flex; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap;
+}
+.stat { }
+.stat-n { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; color: var(--text); }
+.stat-l { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* MAIN */
+.main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+/* SECTOR GRID */
+.sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.sector-card {
+  background: var(--surface);
+  padding: 0;
+  transition: background 0.15s;
+}
+.sector-card:hover { background: #FAFAF8; }
+
+.sector-head {
+  padding: 1.25rem 1.25rem 1rem;
+  display: flex; align-items: flex-start; gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sector-emoji {
+  font-size: 22px; line-height: 1;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg2); border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+.sector-title-wrap {}
+.sector-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 15px; font-weight: 600; color: var(--text);
+  line-height: 1.3;
+}
+.sector-sub {
+  font-size: 11px; color: var(--text3); margin-top: 2px;
+}
+
+.sector-body { padding: 1rem 1.25rem; }
+.sub-item { margin-bottom: 1rem; }
+.sub-item:last-child { margin-bottom: 0; }
+.sub-name {
+  font-size: 12px; font-weight: 500; color: var(--text);
+  margin-bottom: 6px;
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.tag {
+  font-size: 10px; padding: 2px 8px;
+  border-radius: 20px; border: 1px solid;
+  font-weight: 500; letter-spacing: 0.02em;
+}
+.t-blue   { color: var(--blue);   background: #EBF2FA; border-color: #C4D8F0; }
+.t-green  { color: var(--green);  background: #EAF4EE; border-color: #B8DEC8; }
+.t-amber  { color: var(--amber);  background: #FAF3E0; border-color: #F0D898; }
+.t-coral  { color: var(--coral);  background: #FAEBE7; border-color: #F0C4B8; }
+.t-purple { color: var(--purple); background: #F0EDF8; border-color: #D0C6EE; }
+.t-teal   { color: var(--teal);   background: #E5F3F2; border-color: #B0D8D5; }
+.t-gray   { color: var(--text2);  background: var(--bg2); border-color: var(--bg3); }
+
+.stocks-line {
+  font-size: 11px; color: var(--text2);
+  font-family: 'DM Mono', monospace;
+  line-height: 1.8;
+}
+.stock-chip {
+  display: inline-block;
+  background: var(--bg2); color: var(--text);
+  border-radius: 4px; padding: 0 5px;
+  font-size: 10px; margin-right: 4px; margin-bottom: 2px;
+}
+.sub-divider {
+  height: 1px; background: var(--border);
+  margin: 10px 0;
+}
+
+/* AI FOCUS BOX */
+.ai-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(135deg, #FDF8F4 0%, #FAF5EE 100%);
+  border: 1px solid #F0D8C8;
+  border-radius: var(--radius-sm);
+  font-size: 11px; color: var(--text2); line-height: 1.6;
+  display: none;
+}
+.ai-box.visible { display: block; animation: fadeUp 0.4s ease; }
+.ai-label-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9px; font-weight: 600;
+  color: var(--accent); letter-spacing: 0.08em;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.ai-text { color: var(--text); font-size: 12px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* LOADING STATE */
+.loading-bar {
+  display: none;
+  width: 100%; height: 2px;
+  background: var(--bg3);
+  position: relative; overflow: hidden;
+}
+.loading-bar.active { display: block; }
+.loading-bar::after {
+  content: '';
+  position: absolute; top: 0; left: -40%;
+  width: 40%; height: 100%;
+  background: var(--accent);
+  animation: slide 1.2s ease-in-out infinite;
+}
+@keyframes slide {
+  0%   { left: -40%; }
+  100% { left: 100%; }
+}
+
+/* STATUS BAR */
+.status-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 2rem;
+  font-size: 11px; color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  max-width: 100%;
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--bg3); flex-shrink: 0;
+}
+.status-dot.fresh { background: #2D9B6F; }
+
+/* FOOTER */
+.footer {
+  max-width: 1200px; margin: 0 auto;
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.footer-l { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.notion-hint {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 11px; color: var(--text2);
+  display: flex; align-items: center; gap: 8px;
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      台股產業地圖
+    </div>
+    <div class="header-meta" id="lastUpdate">—</div>
+    <button class="update-btn" id="updateBtn" onclick="runAIUpdate()">
+      <span class="btn-icon">✦</span> AI 更新今日焦點
+    </button>
+  </div>
+  <div class="loading-bar" id="loadingBar"></div>
+</header>
+
+<div class="status-bar">
+  <div class="status-dot" id="statusDot"></div>
+  <span id="statusText">尚未取得今日 AI 分析，點擊右上角按鈕更新</span>
+</div>
+
+<section class="hero">
+  <div class="hero-label">Taiwan Stock Market · Industry Map</div>
+  <h1>台股產業分類<br>題材板塊全覽</h1>
+  <p>8 大板塊 · 24 個次產業 · 每日 AI 即時焦點更新<br>在 Notion 中加入書籤，每日開啟即可查閱</p>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-n">8</div><div class="stat-l">大類別</div></div>
+    <div class="stat"><div class="stat-n">24</div><div class="stat-l">次產業板塊</div></div>
+    <div class="stat"><div class="stat-n">80+</div><div class="stat-l">代表性指標股</div></div>
+  </div>
+</section>
+
+<main class="main">
+  <div class="sectors-grid" id="sectorsGrid"></div>
+</main>
+
+<footer class="footer">
+  <div class="footer-l">資料僅供參考，不構成投資建議。AI 焦點由 Claude 即時生成。</div>
+  <div class="notion-hint">
+    📎 Notion 使用方式：在頁面中輸入 <strong>/bookmark</strong> 貼上此頁網址即可嵌入書籤
+  </div>
+</footer>
+
+<script>
+const SECTORS = [
+  {
+    emoji:"💻", title:"科技半導體", sub:"台灣核心支柱",
+    items:[
+      { name:"晶圓代工 / IC設計", tags:[["AI算力","t-blue"],["先進製程","t-blue"],["CoWoS封裝","t-teal"]], stocks:[["2330","台積電"],["2303","聯電"],["2454","聯發科"],["2379","瑞昱"],["2408","南亞科"]] },
+      { name:"AI伺服器 / ODM", tags:[["GB200","t-blue"],["液冷散熱","t-teal"],["PCIe 5.0","t-gray"]], stocks:[["2317","鴻海"],["2356","英業達"],["3711","日月光投控"],["6669","緯穎"],["3034","聯詠"]] },
+      { name:"記憶體 / 被動元件", tags:[["HBM","t-purple"],["DRAM漲價","t-amber"],["MLCC","t-gray"]], stocks:[["5347","世界先進"],["2327","國巨"],["2351","順德"],["3006","晶豪科"],["2344","華邦電"]] }
+    ]
+  },
+  {
+    emoji:"⚡", title:"電動車 / 綠能", sub:"ESG轉型題材",
+    items:[
+      { name:"電動車供應鏈", tags:[["車用晶片","t-blue"],["EV零件","t-green"],["充電模組","t-teal"]], stocks:[["1590","亞德客"],["6213","聯茂"],["3231","緯創"],["2201","裕隆"],["1597","意德士"]] },
+      { name:"太陽能 / 儲能", tags:[["光伏模組","t-amber"],["電池芯","t-green"],["儲能系統","t-teal"]], stocks:[["3481","群創"],["3576","新日光"],["6409","旭隼"],["1795","美時"],["6811","宏碁再生"]] },
+      { name:"風電 / 電網", tags:[["離岸風電","t-teal"],["電網升級","t-blue"],["儲能電站","t-green"]], stocks:[["1560","中砂"],["1604","聲寶"],["1605","華新"],["2514","龍邦"],["5536","文曄"]] }
+    ]
+  },
+  {
+    emoji:"🏦", title:"金融 / 保險", sub:"高殖利率防禦板塊",
+    items:[
+      { name:"銀行 / 金控", tags:[["升息受益","t-amber"],["財管業務","t-purple"],["海外布局","t-blue"]], stocks:[["2882","國泰金"],["2881","富邦金"],["2891","中信金"],["2886","兆豐金"],["2884","玉山金"]] },
+      { name:"壽險 / 產險", tags:[["利差收益","t-amber"],["資產配置","t-purple"],["防疫理賠","t-gray"]], stocks:[["2823","中壽"],["2880","華南金"],["2887","台新金"],["2809","京城銀"],["5880","合庫金"]] }
+    ]
+  },
+  {
+    emoji:"🏭", title:"傳產 / 原物料", sub:"景氣循環股",
+    items:[
+      { name:"鋼鐵 / 水泥", tags:[["基建需求","t-amber"],["碳稅成本","t-gray"],["中國需求","t-coral"]], stocks:[["2002","中鋼"],["1101","台泥"],["1102","亞泥"],["2010","春源鋼鐵"],["2015","豐興"]] },
+      { name:"石化 / 特用化學", tags:[["乙烯報價","t-amber"],["油價連動","t-coral"],["特化轉型","t-green"]], stocks:[["1301","台塑"],["1303","南亞"],["1326","台化"],["1305","華夏"],["4916","事業開發"]] },
+      { name:"紡織 / 食品飲料", tags:[["ESG纖維","t-green"],["健康食品","t-teal"],["東南亞布局","t-blue"]], stocks:[["1402","遠東新"],["1210","大成"],["1216","統一"],["1201","味全"],["1229","聯華食"]] }
+    ]
+  },
+  {
+    emoji:"🏗️", title:"營建 / 不動產", sub:"內需地產題材",
+    items:[
+      { name:"建設 / 代銷", tags:[["都更危老","t-amber"],["豪宅市場","t-coral"],["人口移入","t-gray"]], stocks:[["2515","中工"],["5522","遠雄"],["2504","國產"],["2530","華建"],["5534","長虹"]] },
+      { name:"商辦 / 工業地產", tags:[["AI廠房需求","t-blue"],["物流倉儲","t-teal"],["高科技廠辦","t-purple"]], stocks:[["2542","興富發"],["2597","潤弘"],["2511","太子建設"],["2520","冠德"],["2534","宏盛"]] }
+    ]
+  },
+  {
+    emoji:"💊", title:"生技 / 醫療", sub:"創新高值化",
+    items:[
+      { name:"新藥開發 / CDMO", tags:[["臨床數據","t-green"],["FDA申請","t-blue"],["授權里程碑","t-amber"]], stocks:[["4174","浩鼎"],["4729","熙德隆"],["4108","懷特"],["6461","益得"],["4535","深業"]] },
+      { name:"醫材 / AI醫療", tags:[["高值醫材","t-teal"],["AI診斷","t-blue"],["遠距醫療","t-purple"]], stocks:[["1795","美時"],["4426","利勤"],["6547","高端疫苗"],["4119","旭富"],["4102","永日"]] }
+    ]
+  },
+  {
+    emoji:"📡", title:"通訊 / 衛星 / AI應用", sub:"新興成長題材",
+    items:[
+      { name:"5G / 網通設備", tags:[["RedCap","t-blue"],["Open RAN","t-teal"],["Wi-Fi 7","t-purple"]], stocks:[["4904","遠傳"],["2412","中華電"],["3045","台灣大"],["4977","眾達"],["3596","智易"]] },
+      { name:"低軌衛星 SATCOM", tags:[["Starlink供應鏈","t-blue"],["相位陣列天線","t-teal"],["衛星通訊模組","t-purple"]], stocks:[["3042","晶技"],["3047","訊舟"],["6719","力旺"],["3293","鈊象"],["3047","訊舟"]] },
+      { name:"AI機器人 / 邊緣運算", tags:[["人形機器人","t-coral"],["邊緣推論","t-blue"],["工業自動化","t-amber"]], stocks:[["2049","上銀"],["8150","南茂"],["3533","嘉澤"],["1563","僑威"],["6121","新普"]] }
+    ]
+  },
+  {
+    emoji:"✈️", title:"航運 / 觀光 / 消費", sub:"後疫復甦概念",
+    items:[
+      { name:"航運 / 貨攬", tags:[["運費報價","t-teal"],["散裝船","t-amber"],["紅海繞航","t-coral"]], stocks:[["2609","陽明"],["2615","萬海"],["2603","長榮"],["2601","益航"],["2605","新興"]] },
+      { name:"航空 / 觀光旅遊", tags:[["出境旅遊","t-teal"],["機票需求","t-blue"],["飯店住宿","t-amber"]], stocks:[["2610","華航"],["2618","長榮航"],["2707","晶華"],["2722","夏都"],["2704","國賓"]] }
+    ]
+  }
+];
+
+function renderGrid(aiMap) {
+  const grid = document.getElementById('sectorsGrid');
+  grid.innerHTML = '';
+  SECTORS.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'sector-card';
+    let bodyHTML = '';
+    s.items.forEach((item, idx) => {
+      const tagsHTML = item.tags.map(([t,c]) => `<span class="tag ${c}">${t}</span>`).join('');
+      const stocksHTML = item.stocks.map(([code,name]) => `<span class="stock-chip">${code} ${name}</span>`).join('');
+      const aiKey = `${s.title}|${item.name}`;
+      const aiText = aiMap && aiMap[aiKey]
+        ? `<div class="ai-box visible"><div class="ai-label-badge">✦ 今日 AI 焦點</div><div class="ai-text">${aiMap[aiKey]}</div></div>`
+        : `<div class="ai-box" id="ai-${CSS.escape(aiKey)}"></div>`;
+      bodyHTML += `
+        <div class="sub-item">
+          <div class="sub-name">${item.name}</div>
+          <div class="tag-row">${tagsHTML}</div>
+          <div class="stocks-line">${stocksHTML}</div>
+          ${aiText}
+        </div>
+        ${idx < s.items.length-1 ? '<div class="sub-divider"></div>' : ''}
+      `;
+    });
+    card.innerHTML = `
+      <div class="sector-head">
+        <div class="sector-emoji">${s.emoji}</div>
+        <div class="sector-title-wrap">
+          <div class="sector-title">${s.title}</div>
+          <div class="sector-sub">${s.sub}</div>
+        </div>
+      </div>
+      <div class="sector-body">${bodyHTML}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function runAIUpdate() {
+  const btn = document.getElementById('updateBtn');
+  const bar = document.getElementById('loadingBar');
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-icon">◌</span> 分析中…';
+  bar.classList.add('active');
+  dot.className = 'status-dot';
+  txt.textContent = 'AI 正在分析今日台股各板塊市場焦點…';
+
+  const today = new Date().toLocaleDateString('zh-TW', {year:'numeric',month:'2-digit',day:'2-digit'});
+  const sectorList = SECTORS.map(s => s.title + '：' + s.items.map(i=>i.name).join('、')).join('\n');
+  const prompt = `你是專業台灣股市分析師。今天是 ${today}。\n\n以下是台股各產業板塊：\n${sectorList}\n\n請針對每個「大類別|次產業名稱」，用25字以內的繁體中文，描述今日或近期最值得注意的市場焦點、催化劑或風險。\n\n只回傳 JSON，key 為「大類別|次產業名稱」，value 為焦點文字，不要 markdown、不要說明文字。`;
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1500,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role:"user", content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    let rawText = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    const match = rawText.match(/\{[\s\S]*\}/);
+    if (match) {
+      const aiMap = JSON.parse(match[0]);
+      renderGrid(aiMap);
+      const now = new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('lastUpdate').textContent = `更新：${today} ${now}`;
+      dot.className = 'status-dot fresh';
+      txt.textContent = `AI 分析完成（${today} ${now}）—— 資料僅供參考，不構成投資建議`;
+      localStorage.setItem('twstock_aimap', JSON.stringify({date:today, data:aiMap}));
+    } else {
+      throw new Error('parse fail');
+    }
+  } catch(e) {
+    dot.className = 'status-dot';
+    txt.textContent = 'AI 更新失敗，顯示靜態資料。請確認網路並重試。';
+  }
+
+  bar.classList.remove('active');
+  btn.disabled = false;
+  btn.innerHTML = '<span class="btn-icon">✦</span> AI 更新今日焦點';
+}
+
+// Init — restore cache if same day
+(function init() {
+  const today = new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit'});
+  document.getElementById('lastUpdate').textContent = today;
+  try {
+    const cached = JSON.parse(localStorage.getItem('twstock_aimap')||'null');
+    if (cached && cached.date === today) {
+      renderGrid(cached.data);
+      const dot = document.getElementById('statusDot');
+      dot.className = 'status-dot fresh';
+      document.getElementById('statusText').textContent = `已載入今日快取資料（${today}）—— 點擊按鈕可重新更新`;
+      return;
+    }
+  } catch(e) {}
+  renderGrid(null);
+})();
+</script>
+</body>
+</html>
